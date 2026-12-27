@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Анатомия движения</title>
+<meta name="description" content="Изучайте технику 28 упражнений на подвижной 3D-модели. Вращайте, приближайте и выбирайте мышцы, чтобы узнать, как они работают.">
+<link rel="icon" href="./icon.svg">
+<link rel="preload" href="./ru.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./style.css">
+<script defer src="./app.js"></script>
+</head>
+<body>
+<header>
+  <div class="logo"><img src="./icon.svg" alt="" width="36" height="36">Анатомия движения</div>
+  <div class="top-actions">
+    <button id="help" aria-label="Как пользоваться"><i data-lucide="circle-help"></i><span>Как пользоваться</span></button>
+    <button id="sources" aria-label="Источники"><i data-lucide="book-open"></i><span>Источники</span></button>
+  </div>
+</header>
+<div class="layout">
+  <aside id="library" aria-label="Выбор упражнения">
+    <div class="lib-title"><h2>Упражнения</h2><span class="count" aria-live="polite"></span><button aria-label="Закрыть список" id="close-lib"><i data-lucide="x"></i></button></div>
+    <div class="filter-row"><i data-lucide="list-filter"></i>
+      <select id="filter-group" aria-label="Группа мышц"><option value="">Все группы</option></select>
+      <i data-lucide="chevron-down"></i>
+    </div>
+    <nav id="choices" aria-label="Каталог упражнений"></nav>
+  </aside>
+  <div class="scrim" hidden></div>
+  <main>
+    <div class="title-row">
+      <button id="list" aria-label="Выбрать упражнение"><i data-lucide="list"></i></button>
+      <h1 id="title"></h1>
+      <button class="outline" id="instruction" aria-label="Техника выполнения" title="Техника выполнения"><i data-lucide="notebook-text"></i><span>Техника выполнения</span></button>
+    </div>
+    <div class="player" id="player">
+      <div id="comparison" hidden>
+        <div class="comparison-controls" id="comparison-controls">
+          <div id="executions" role="group" aria-label="Исполнение" aria-describedby="variant-note" hidden></div>
+          <div id="variants" role="group" aria-label="Вариант техники" aria-describedby="variant-note"></div>
+        </div>
+        <p id="variant-note" aria-live="polite" aria-atomic="true"></p>
+      </div>
+      <div class="switch" id="views"><button data-index="0" aria-pressed="true">Техника</button><button data-index="1" aria-pressed="false">Анатомия</button></div>
+      <div id="stage">
+        <canvas id="world" aria-hidden="true"></canvas>
+        <section class="view" id="tech" aria-label="Техника выполнения">
+          <div id="guide-layer" hidden>
+            <svg id="guides" aria-hidden="true">
+              <defs>
+                <marker id="force-tip" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto">
+                  <path d="M1 1L11 6 1 11 3.5 6Z" fill="#2155c4"/>
+                </marker>
+              </defs>
+              <g id="diagram"></g>
+            </svg>
+          </div>
+          <div id="biomechanics" hidden></div>
+          <div class="view-title"><span><i data-lucide="person-standing"></i>Техника</span><button class="grow" title="Развернуть" aria-label="Развернуть технику"><i data-lucide="maximize-2"></i></button></div>
+          <div class="control"><button data-action="in" aria-label="Приблизить" title="Приблизить"><i data-lucide="plus"></i></button><button data-action="out" aria-label="Отдалить" title="Отдалить"><i data-lucide="minus"></i></button><button data-action="home" aria-label="Сбросить ракурс" title="Сбросить ракурс"><i data-lucide="rotate-ccw"></i></button></div>
+          <div class="rotate"><i data-lucide="rotate-3d"></i> Вращайте модель</div>
+          <div id="guide-controls" hidden>
+            <button id="guide-switch" aria-label="Показать направляющие" aria-pressed="true" aria-controls="guide-layer" title="Показать или скрыть ориентиры движения">
+              <i data-lucide="ruler"></i><span>Направляющие</span>
+            </button>
+            <div id="guide-key">
+              <span id="deviation"></span>
+              <span id="force-name"></span>
+            </div>
+          </div>
+        </section>
+        <section class="view" id="detail" aria-label="Интерактивная анатомия">
+          <div class="view-title"><span><i data-lucide="layers"></i>Анатомия</span><button class="grow" title="Развернуть" aria-label="Развернуть анатомию"><i data-lucide="maximize-2"></i></button></div>
+          <div class="control"><button data-action="in" aria-label="Приблизить" title="Приблизить"><i data-lucide="plus"></i></button><button data-action="out" aria-label="Отдалить" title="Отдалить"><i data-lucide="minus"></i></button><button data-action="home" aria-label="Сбросить ракурс" title="Сбросить ракурс"><i data-lucide="rotate-ccw"></i></button></div>
+          <svg id="lines" aria-hidden="true"><path/><circle r="5.5"/></svg>
+          <button id="tag" hidden></button>
+          <div id="pins" hidden><span>Начало</span><span>Прикрепление</span></div>
+          <div id="layers" class="switch"><button data-mode="all" aria-pressed="true">Все мышцы</button><button data-mode="work" aria-pressed="false">В работе</button><button data-mode="solo" aria-pressed="false">Изолировать</button></div>
+        </section>
+        <div id="loading" role="status"><span class="spinner"></span>Загрузка 3D-модели</div>
+      </div>
+      <div class="bar">
+        <button id="play" aria-label="Пауза" title="Пауза"><i data-lucide="pause"></i></button>
+        <button id="restart" aria-label="К началу" title="К началу"><i data-lucide="skip-back"></i></button>
+        <div class="progress">
+          <div id="phase-labels"><button data-phase="0"></button><button data-phase="1"></button></div>
+          <input id="seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Ход повторения">
+        </div>
+        <div class="speed-box"><button id="speed" aria-haspopup="true" aria-expanded="false"><span>1×</span><i data-lucide="chevron-down"></i></button>
+        <div class="menu" id="speed-menu" hidden><button>0,25×</button><button>0,5×</button><button>0,75×</button><button>1×</button><button>1,5×</button></div></div>
+      </div>
+    </div>
+    <details id="mechanics-info" hidden>
+      <summary>Как читать плечи силы</summary>
+      <p id="force-method"></p>
+      <p>Отрезки показывают кратчайшее расстояние от линии силы до центра каждого сустава в боковой проекции. При одинаковой силе большее плечо даёт больший внешний момент. Длины приведены в условных единицах и не зависят от масштаба. Модель не вычисляет усилия отдельных мышц.</p>
+    </details>
+    <div class="under">
+      <section class="working">
+        <h2>Работающие мышцы</h2>
+        <div class="legend"><span class="primary">Основные</span><span class="assist">Помогают</span><span class="stabilizer">Стабилизируют</span><span class="stretch" id="stretch-key" hidden>Растягиваются</span></div>
+        <p id="cue"></p>
+        <div class="muscle-list" id="work-list"></div>
+        <button id="browse" class="outline"><i data-lucide="search"></i>Все мышцы</button>
+      </section>
+      <section class="card" id="card">
+        <div class="card-top"><div><h2 id="muscle-name"></h2><div id="latin"></div></div><button id="hide" class="outline" title="Скрыть мышцу"><i data-lucide="eye-off"></i><span>Скрыть</span></button></div>
+        <div class="now"><strong id="current"></strong><span id="action"></span></div>
+        <dl><dt>Функция</dt><dd id="function"></dd><dt>Начало</dt><dd id="origin"></dd><dt>Прикрепление</dt><dd id="insertion"></dd></dl>
+        <button class="outline" id="mark" aria-pressed="false"><i data-lucide="map-pin"></i>Ориентиры крепления</button>
+      </section>
+    </div>
+    <p class="note">Цвет обозначает роль мышцы в выбранном движении. Модель иллюстрирует технику и не измеряет силу сокращения.</p>
+  </main>
+</div>
+<dialog id="modal"><div class="modal-title"><h2></h2><button id="close" aria-label="Закрыть"><i data-lucide="x"></i></button></div><div class="content"></div></dialog>
+<noscript>Для анимации включите JavaScript в браузере.</noscript>
+</body>
+</html>

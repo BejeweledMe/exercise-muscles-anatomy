@@ -1,0 +1,22 @@
+{
+  "name": "motion-study",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "build": "esbuild src/app.ts --bundle --minify --target=es2021 --outfile=dist/app.js",
+    "thumbnails": "node --import tsx scripts/thumbnails.mjs",
+    "test": "node --import tsx tests/verify.mjs"
+  },
+  "dependencies": {
+    "three": "0.180.0",
+    "lucide": "0.544.0",
+    "@fontsource-variable/manrope": "5.2.6"
+  },
+  "devDependencies": {
+    "@types/three": "0.180.0",
+    "typescript": "5.9.3",
+    "esbuild": "0.25.11",
+    "tsx": "4.20.6"
+  }
+}
