@@ -1,0 +1,30 @@
+{
+  "fill" : {
+    "solid" : "srgb:0.99216,0.98039,0.95686,1.00000"
+  },
+  "groups" : [
+    {
+      "layers" : [
+        {
+          "image-name" : "icon.svg",
+          "name" : "Анатомия движения",
+          "position" : {
+            "scale" : 15.875,
+            "translation-in-points" : [0, -8]
+          }
+        }
+      ],
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 0.16
+      },
+      "translucency" : {
+        "enabled" : false,
+        "value" : 0.5
+      }
+    }
+  ],
+  "supported-platforms" : {
+    "squares" : "shared"
+  }
+}
